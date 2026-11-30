@@ -2,7 +2,7 @@ name: decode-assets
 on:
   push:
     paths:
-      - 'shoof/b64/assets.txt'
+      - 'shoof/b64/*.txt'
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,11 +12,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: decode
+        shell: bash
         run: |
           mkdir -p shoof/assets
-          while read -r name data; do echo "$data" | base64 -d > "shoof/assets/$name"; done < shoof/b64/assets.txt
+          while read -r name data; do echo "$data" | base64 -d > "shoof/assets/$name"; done < <(cat shoof/b64/*.txt)
           ls -la shoof/assets
       - name: commit
+        shell: bash
         run: |
           git config user.name "assets-bot"
           git config user.email "assets-bot@users.noreply.github.com"
