@@ -1,0 +1,25 @@
+name: decode-assets
+on:
+  push:
+    paths:
+      - 'shoof/b64/assets.txt'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: decode
+        run: |
+          mkdir -p shoof/assets
+          while read -r name data; do echo "$data" | base64 -d > "shoof/assets/$name"; done < shoof/b64/assets.txt
+          ls -la shoof/assets
+      - name: commit
+        run: |
+          git config user.name "assets-bot"
+          git config user.email "assets-bot@users.noreply.github.com"
+          git add shoof/assets
+          git commit -m "Add shoof assets" || exit 0
+          git push
